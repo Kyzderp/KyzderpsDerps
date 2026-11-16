@@ -220,6 +220,7 @@ local defaultOptions = {
     },
     combat = {
         satiateHunger = false,
+        printOnslaught = false,
     },
     overland = {
         dynamicEventChat = false,

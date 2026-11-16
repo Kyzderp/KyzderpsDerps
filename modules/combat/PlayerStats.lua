@@ -74,7 +74,11 @@ local function OnOnslaught(_, _, _, _, _, _, _, _, targetName, _, hitValue, _, _
 end
 
 function KDS.Initialize()
-    if (not KD.savedOptions.general.experimental) then return end
+    EVENT_MANAGER:UnregisterForEvent(KD.name .. "CombatStatsPowerUpdate", EVENT_STATS_UPDATED)
+    EVENT_MANAGER:UnregisterForEvent(KD.name .. "CombatStatsOnslaught", EVENT_COMBAT_EVENT)
+    EVENT_MANAGER:UnregisterForEvent(KD.name .. "CombatStatsOnslaughtRank", EVENT_ABILITY_PROGRESSION_RANK_UPDATE)
+
+    if (not KD.savedOptions.combat.printOnslaught) then return end
 
     EVENT_MANAGER:RegisterForEvent(KD.name .. "CombatStatsPowerUpdate", EVENT_STATS_UPDATED, OnStatsUpdated)
     EVENT_MANAGER:AddFilterForEvent(KD.name .. "CombatStatsPowerUpdate", EVENT_STATS_UPDATED, REGISTER_FILTER_UNIT_TAG, "player")

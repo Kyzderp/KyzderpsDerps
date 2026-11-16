@@ -44,6 +44,18 @@ function KDC.GetSettings()
                 end,
             width = "full",
         },
+        {
+            type = "checkbox",
+            name = "Print Onslaught penetration",
+            tooltip = "For 10 seconds after you hit something with Onslaught, prints changes in your Physical Penetration player stat. Works only for Onslaught IV",
+            default = false,
+            getFunc = function() return KyzderpsDerps.savedOptions.combat.printOnslaught end,
+            setFunc = function(value)
+                KyzderpsDerps.savedOptions.combat.printOnslaught = value
+                KDC.PlayerStats.Initialize()
+            end,
+            width = "full",
+        },
     }
 
     for _, setting in ipairs(KyzderpsDerps.ScoreFormat.GetSettings()) do
