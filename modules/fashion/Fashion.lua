@@ -1,6 +1,6 @@
-KyzderpsDerps = KyzderpsDerps or {}
-KyzderpsDerps.Fashion = KyzderpsDerps.Fashion or {}
-local Fashion = KyzderpsDerps.Fashion
+local KD = KyzderpsDerps
+KD.Fashion = {}
+local Fashion = KD.Fashion
 
 ---------------------------------------------------------------------------------------------------
 local curseTypes = {
@@ -21,22 +21,22 @@ local function EquipVampSkin()
     -- Only equip a skin if there is no skin active
     if (currentId ~= 0) then return end
 
-    KyzderpsDerps:msg(string.format("Equipping |H1:collectible:%d|h|h to cover up your pale skin", KyzderpsDerps.savedOptions.fashion.vampSkinId)) -- 5108
+    KD:msg(string.format("Equipping |H1:collectible:%d|h|h to cover up your pale skin", KD.savedOptions.fashion.vampSkinId)) -- 5108
     zo_callLater(function()
-        UseCollectible(KyzderpsDerps.savedOptions.fashion.vampSkinId)
+        UseCollectible(KD.savedOptions.fashion.vampSkinId)
     end, 1000)
 end
 
 local function RestoreNonVampSkin()
     local currentId = GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_SKIN)
-    if (currentId ~= KyzderpsDerps.savedOptions.fashion.vampSkinId and KyzderpsDerps.savedOptions.fashion.restoreAfterVampSameOnly) then
-        KyzderpsDerps:msg(string.format("Keeping current skin because it is different from the anti-vamp skin"))
+    if (currentId ~= KD.savedOptions.fashion.vampSkinId and KD.savedOptions.fashion.restoreAfterVampSameOnly) then
+        KD:msg(string.format("Keeping current skin because it is different from the anti-vamp skin"))
         return
     end
 
     if (currentId ~= 0) then
         -- No skin
-        KyzderpsDerps:msg(string.format("Restoring to no skin because you are no longer a vampire"))
+        KD:msg(string.format("Restoring to no skin because you are no longer a vampire"))
         zo_callLater(function()
             UseCollectible(currentId)
         end, 1000)
@@ -53,13 +53,13 @@ local function OnBuildLoaded(_, result)
     if (not isVampire and curseType == CURSE_TYPE_VAMPIRE) then
         -- Turning into a vampire
         isVampire = true
-        if (KyzderpsDerps.savedOptions.fashion.equipSkinForVamp) then
+        if (KD.savedOptions.fashion.equipSkinForVamp) then
             EquipVampSkin()
         end
     elseif (isVampire and curseType ~= CURSE_TYPE_VAMPIRE) then
         -- No longer a vampire
         isVampire = false
-        if (KyzderpsDerps.savedOptions.fashion.equipSkinForVamp and KyzderpsDerps.savedOptions.fashion.restoreAfterVamp) then
+        if (KD.savedOptions.fashion.equipSkinForVamp and KD.savedOptions.fashion.restoreAfterVamp) then
             RestoreNonVampSkin()
         end
     end
@@ -80,16 +80,16 @@ local function OnCollectibleUpdated(_, collectibleId)
     if (prevCostumeId ~= currCostumeId) then
         prevCostumeId = currCostumeId
 
-        if (not KyzderpsDerps.savedOptions.fashion.autoTabard) then return end
+        if (not KD.savedOptions.fashion.autoTabard) then return end
 
         if (currCostumeId == 0) then
             -- Unequip tabard
             if (not GetItemInstanceId(BAG_WORN, EQUIP_SLOT_COSTUME)) then return end
             local link = GetItemLink(BAG_WORN, EQUIP_SLOT_COSTUME, LINK_STYLE_BRACKETS)
             if (GetNumBagFreeSlots(BAG_BACKPACK) == 0) then
-                KyzderpsDerps:msg(string.format("Could not unequip %s because you have no space in your backpack.", link))
+                KD:msg(string.format("Could not unequip %s because you have no space in your backpack.", link))
             else
-                KyzderpsDerps:msg(string.format("Unequipping %s.", link))
+                KD:msg(string.format("Unequipping %s.", link))
                 RequestUnequipItem(BAG_WORN, EQUIP_SLOT_COSTUME)
             end
         else
@@ -101,13 +101,13 @@ local function OnCollectibleUpdated(_, collectibleId)
                     local itemLink = GetItemLink(item.bagId, item.slotIndex, LINK_STYLE_BRACKETS)
                     local itemType, specializedType = GetItemLinkItemType(itemLink)
                     if (itemType == ITEMTYPE_TABARD and specializedType == SPECIALIZED_ITEMTYPE_TABARD) then
-                        KyzderpsDerps:msg(string.format("Equipping %s, which will override your currently equipped Guild Nameplate.", itemLink))
+                        KD:msg(string.format("Equipping %s, which will override your currently equipped Guild Nameplate.", itemLink))
                         RequestEquipItem(BAG_BACKPACK, item.slotIndex, BAG_WORN, EQUIP_SLOT_COSTUME)
                         return
                     end
                 end
             end
-            KyzderpsDerps:msg("No tabard to equip.")
+            KD:msg("No tabard to equip.")
         end
     end
 end
@@ -241,8 +241,8 @@ local function TryUseCollectible(abilityId, collectibleId)
     pauseCycle[abilityId] = true
     UseCollectible(collectibleId, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
 
-    EVENT_MANAGER:RegisterForEvent(KyzderpsDerps.name .. "AwaitCollectibleResult" .. tostring(abilityId), EVENT_COLLECTIBLE_USE_RESULT, function(_, result)
-        EVENT_MANAGER:UnregisterForEvent(KyzderpsDerps.name .. "AwaitCollectibleResult" .. tostring(abilityId), EVENT_COLLECTIBLE_USE_RESULT)
+    EVENT_MANAGER:RegisterForEvent(KD.name .. "AwaitCollectibleResult" .. tostring(abilityId), EVENT_COLLECTIBLE_USE_RESULT, function(_, result)
+        EVENT_MANAGER:UnregisterForEvent(KD.name .. "AwaitCollectibleResult" .. tostring(abilityId), EVENT_COLLECTIBLE_USE_RESULT)
         if (result == COLLECTIBLE_USAGE_BLOCK_REASON_ON_COOLDOWN) then
             zo_callLater(function() TryUseCollectible(abilityId, collectibleId) end, 50)
         elseif (result == COLLECTIBLE_USAGE_BLOCK_REASON_NOT_BLOCKED) then
@@ -281,9 +281,9 @@ local function CycleSkillStyles()
     BuildSkillStyleTable()
     d(skillStyleTable)
 
-    EVENT_MANAGER:RegisterForEvent(KyzderpsDerps.name .. "StyleCycle", EVENT_ACTION_SLOT_ABILITY_USED, OnSkillUsed)
+    EVENT_MANAGER:RegisterForEvent(KD.name .. "StyleCycle", EVENT_ACTION_SLOT_ABILITY_USED, OnSkillUsed)
 end
-KyzderpsDerps.CycleSkillStyles = CycleSkillStyles -- /script KyzderpsDerps.CycleSkillStyles()
+KD.CycleSkillStyles = CycleSkillStyles -- /script KyzderpsDerps.CycleSkillStyles()
 
 
 ---------------------------------------------------------------------------------------------------
@@ -297,34 +297,34 @@ end
 local recallTries = 0
 local function TryEquipRecall(collectibleToUse, isDefault)
      if (isDefault) then
-        KyzderpsDerps:dbg("Trying to equip default recall style")
+        KD:dbg("Trying to equip default recall style")
     else
-        KyzderpsDerps:dbg(string.format("Trying to equip |H1:collectible:%d|h|h", collectibleToUse))
+        KD:dbg(string.format("Trying to equip |H1:collectible:%d|h|h", collectibleToUse))
     end
 
     UseCollectible(collectibleToUse)
 
-    EVENT_MANAGER:RegisterForEvent(KyzderpsDerps.name .. "AwaitCollectibleResult" .. tostring(collectibleToUse), EVENT_COLLECTIBLE_USE_RESULT, function(_, result)
-        EVENT_MANAGER:UnregisterForEvent(KyzderpsDerps.name .. "AwaitCollectibleResult" .. tostring(collectibleToUse), EVENT_COLLECTIBLE_USE_RESULT)
+    EVENT_MANAGER:RegisterForEvent(KD.name .. "AwaitCollectibleResult" .. tostring(collectibleToUse), EVENT_COLLECTIBLE_USE_RESULT, function(_, result)
+        EVENT_MANAGER:UnregisterForEvent(KD.name .. "AwaitCollectibleResult" .. tostring(collectibleToUse), EVENT_COLLECTIBLE_USE_RESULT)
         if (result == COLLECTIBLE_USAGE_BLOCK_REASON_ON_COOLDOWN) then
             if (recallTries > 5) then
-                KyzderpsDerps:msg("Couldn't equip recall style after several retries; collectibles on cooldown?")
+                KD:msg("Couldn't equip recall style after several retries; collectibles on cooldown?")
                 return
             end
             recallTries = recallTries + 1
             zo_callLater(function() TryEquipRecall(collectibleToUse, isDefault) end, 2000)
         elseif (result == COLLECTIBLE_USAGE_BLOCK_REASON_NOT_BLOCKED) then
             if (isDefault) then
-                KyzderpsDerps:msg("Equipped default recall style")
+                KD:msg("Equipped default recall style")
             else
-                KyzderpsDerps:msg(string.format("Equipped |H1:collectible:%d|h|h", collectibleToUse))
+                KD:msg(string.format("Equipped |H1:collectible:%d|h|h", collectibleToUse))
             end
         end
     end)
 end
 
 local function CycleRecall()
-    local mode = KyzderpsDerps.savedOptions.fashion.changeRecallStyle
+    local mode = KD.savedOptions.fashion.changeRecallStyle
     if (mode == "Do nothing") then return end
 
     -- Collect the available collectibles
@@ -339,8 +339,7 @@ local function CycleRecall()
                 currentId = collectibleId
                 -- If randomizing, we pick from ones other than the current, but still include
                 -- the ID in the available table, because using it will go to default style
-                if (KyzderpsDerps.savedOptions.fashion.recallIncludeDefault) then
-                    isCurrentIncluded = true
+                if (KD.savedOptions.fashion.recallIncludeDefault) then
                     table.insert(available, collectibleId)
                     currentIndex = #available
                 end
@@ -352,7 +351,7 @@ local function CycleRecall()
 
     if (#available == 0) then
         -- d(available)
-        KyzderpsDerps:dbg("No recall styles available")
+        KD:dbg("No recall styles available")
         return
     end
 
@@ -364,7 +363,7 @@ local function CycleRecall()
         newIndex = currentIndex + 1
         if (newIndex > #available) then
             -- If at the end of the list, then the next one is either use the last one to deactivate...
-            if (KyzderpsDerps.savedOptions.fashion.recallIncludeDefault) then
+            if (KD.savedOptions.fashion.recallIncludeDefault) then
                 newIndex = currentIndex
             else -- ... or start over
                 newIndex = 1
@@ -376,20 +375,20 @@ local function CycleRecall()
     recallTries = 0
     TryEquipRecall(collectibleToUse, currentId == collectibleToUse)
 end
-KyzderpsDerps.CycleRecall = CycleRecall -- /script KyzderpsDerps.CycleRecall()
+KD.CycleRecall = CycleRecall -- /script KyzderpsDerps.CycleRecall()
 
 ---------------------------------------------------------------------------------------------------
 -- Initialize
 ---------------------------------------------------------------------------------------------------
 function Fashion.Initialize()
-    KyzderpsDerps:dbg("    Initializing Fashion module...")
+    KD:dbg("    Initializing Fashion module...")
 
     SLASH_COMMANDS["/applyskillstyles"] = EquipAllSkillStyles
 
-    EVENT_MANAGER:RegisterForEvent(KyzderpsDerps.name .. "FashionArmoryRestore", EVENT_ARMORY_BUILD_RESTORE_RESPONSE, OnBuildLoaded)
-    EVENT_MANAGER:RegisterForEvent(KyzderpsDerps.name .. "FashionCostumeUpdate", EVENT_COLLECTIBLE_UPDATED, OnCollectibleUpdated)
+    EVENT_MANAGER:RegisterForEvent(KD.name .. "FashionArmoryRestore", EVENT_ARMORY_BUILD_RESTORE_RESPONSE, OnBuildLoaded)
+    EVENT_MANAGER:RegisterForEvent(KD.name .. "FashionCostumeUpdate", EVENT_COLLECTIBLE_UPDATED, OnCollectibleUpdated)
 
-    EVENT_MANAGER:RegisterForEvent(KyzderpsDerps.name .. "FashionRecallStyle", EVENT_PLAYER_ACTIVATED, function() zo_callLater(CycleRecall, 2000) end)
+    EVENT_MANAGER:RegisterForEvent(KD.name .. "FashionRecallStyle", EVENT_PLAYER_ACTIVATED, function() zo_callLater(CycleRecall, 2000) end)
 
     isVampire = (GetPlayerCurseType() == CURSE_TYPE_VAMPIRE)
 
@@ -426,9 +425,9 @@ function Fashion.GetSettings()
             name = "Equip skin for vampire",
             tooltip = "Equip a specific skin when you become a vampire through armory loadout, but only if you did not have a skin previously equipped",
             default = false,
-            getFunc = function() return KyzderpsDerps.savedOptions.fashion.equipSkinForVamp end,
+            getFunc = function() return KD.savedOptions.fashion.equipSkinForVamp end,
             setFunc = function(value)
-                KyzderpsDerps.savedOptions.fashion.equipSkinForVamp = value
+                KD.savedOptions.fashion.equipSkinForVamp = value
             end,
             width = "full",
         },
@@ -438,22 +437,22 @@ function Fashion.GetSettings()
             tooltip = "Specify which skin to equip",
             choices = skinNames,
             choicesValues = skinIds,
-            getFunc = function() return KyzderpsDerps.savedOptions.fashion.vampSkinId end,
+            getFunc = function() return KD.savedOptions.fashion.vampSkinId end,
             setFunc = function(id)
-                KyzderpsDerps:dbg("selected " .. tostring(id))
-                KyzderpsDerps.savedOptions.fashion.vampSkinId = id
+                KD:dbg("selected " .. tostring(id))
+                KD.savedOptions.fashion.vampSkinId = id
             end,
             width = "full",
-            disabled = function() return not KyzderpsDerps.savedOptions.fashion.equipSkinForVamp end
+            disabled = function() return not KD.savedOptions.fashion.equipSkinForVamp end
         },
         {
             type = "checkbox",
             name = "Restore no skin after vampire",
             tooltip = "Remove skin after you are cured of vampirism through an armory loadout",
             default = false,
-            getFunc = function() return KyzderpsDerps.savedOptions.fashion.restoreAfterVamp end,
+            getFunc = function() return KD.savedOptions.fashion.restoreAfterVamp end,
             setFunc = function(value)
-                KyzderpsDerps.savedOptions.fashion.restoreAfterVamp = value
+                KD.savedOptions.fashion.restoreAfterVamp = value
             end,
             width = "full",
         },
@@ -462,21 +461,21 @@ function Fashion.GetSettings()
             name = "    Only restore if \"vampire skin\" is equipped",
             tooltip = "Only remove skin if your currently equipped skin matches the specified skin above",
             default = true,
-            getFunc = function() return KyzderpsDerps.savedOptions.fashion.restoreAfterVampSameOnly end,
+            getFunc = function() return KD.savedOptions.fashion.restoreAfterVampSameOnly end,
             setFunc = function(value)
-                KyzderpsDerps.savedOptions.fashion.restoreAfterVampSameOnly = value
+                KD.savedOptions.fashion.restoreAfterVampSameOnly = value
             end,
             width = "full",
-            disabled = function() return not KyzderpsDerps.savedOptions.fashion.restoreAfterVamp end
+            disabled = function() return not KD.savedOptions.fashion.restoreAfterVamp end
         },
         {
             type = "checkbox",
             name = "Costume tabard / outfit none",
             tooltip = "Equip guild tabard when you equip a costume, and unequip guild tabard when you have no costume. WTB invisible tabards",
             default = false,
-            getFunc = function() return KyzderpsDerps.savedOptions.fashion.autoTabard end,
+            getFunc = function() return KD.savedOptions.fashion.autoTabard end,
             setFunc = function(value)
-                KyzderpsDerps.savedOptions.fashion.autoTabard = value
+                KD.savedOptions.fashion.autoTabard = value
             end,
             width = "full",
         },
@@ -486,9 +485,9 @@ function Fashion.GetSettings()
             tooltip = "Upon every player activation (aka usually loadscreens), change your equipped recall style. \"Randomize\" picks a style other than your current one.",
             choices = {"Do nothing", "Randomize", "Cycle"},
             choicesValues = {"Do nothing", "Randomize", "Cycle"},
-            getFunc = function() return KyzderpsDerps.savedOptions.fashion.changeRecallStyle end,
+            getFunc = function() return KD.savedOptions.fashion.changeRecallStyle end,
             setFunc = function(choice)
-                KyzderpsDerps.savedOptions.fashion.changeRecallStyle = choice
+                KD.savedOptions.fashion.changeRecallStyle = choice
             end,
             width = "full",
         },
@@ -497,12 +496,12 @@ function Fashion.GetSettings()
             name = "    Include default style",
             tooltip = "",
             default = false,
-            getFunc = function() return KyzderpsDerps.savedOptions.fashion.recallIncludeDefault end,
+            getFunc = function() return KD.savedOptions.fashion.recallIncludeDefault end,
             setFunc = function(value)
-                KyzderpsDerps.savedOptions.fashion.recallIncludeDefault = value
+                KD.savedOptions.fashion.recallIncludeDefault = value
             end,
             width = "full",
-            disabled = function() return KyzderpsDerps.savedOptions.fashion.changeRecallStyle == "Do nothing" end
+            disabled = function() return KD.savedOptions.fashion.changeRecallStyle == "Do nothing" end
         },
     }
 

@@ -1,6 +1,6 @@
-KyzderpsDerps = KyzderpsDerps or {}
-KyzderpsDerps.ChatSpam = KyzderpsDerps.ChatSpam or {}
-local Spam = KyzderpsDerps.ChatSpam
+local KD = KyzderpsDerps
+KD.ChatSpam = KD.ChatSpam or {}
+local Spam = KD.ChatSpam
 
 ---------------------------------------------------------------------
 local lootFilter
@@ -8,14 +8,14 @@ local lls
 
 ---------------------------------------------------------------------
 local function LootTimeout()
-    EVENT_MANAGER:UnregisterForUpdate(KyzderpsDerps.name .. "LootHistoryTimeout")
+    EVENT_MANAGER:UnregisterForUpdate(KD.name .. "LootHistoryTimeout")
     lls:IncrementCounter()
     lls:Print()
 end
 
 local function OnNewItemReceived(itemLink, stackCountChange, lootType, itemId, isVirtual, isStolen)
     lls:AddItemLink(itemLink, stackCountChange)
-    EVENT_MANAGER:RegisterForUpdate(KyzderpsDerps.name .. "LootHistoryTimeout", 200, LootTimeout)
+    EVENT_MANAGER:RegisterForUpdate(KD.name .. "LootHistoryTimeout", 200, LootTimeout)
 end
 
 local function OnInventorySlotUpdate(_, bagId, slotIndex, isNewItem, _, inventoryUpdateReason, stackCountChange)
@@ -71,12 +71,13 @@ function Spam.InitializeLootHistory()
         lls:SetEnabled(true)
 
         EVENT_MANAGER:RegisterForEvent(Spam.name .. "LootHistory", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnInventorySlotUpdate)
+        EVENT_MANAGER:AddFilterForEvent(Spam.name .. "LootHistory", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
 
-        if (KyzderpsDerps.savedOptions.general.experimental) then
+        if (KD.savedOptions.general.experimental) then
             -- Prevent items from showing up in loot history
             EVENT_MANAGER:UnregisterForEvent(ZO_LOOT_HISTORY_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
         end
     else
-        KyzderpsDerps:dbg("Not hooking loot history because no LibFilteredChatPanel and/or LibLootSummary enabled.")
+        KD:dbg("Not hooking loot history because no LibFilteredChatPanel and/or LibLootSummary enabled.")
     end
 end

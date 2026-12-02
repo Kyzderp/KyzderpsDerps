@@ -1,6 +1,6 @@
-KyzderpsDerps = KyzderpsDerps or {}
-KyzderpsDerps.AntiSpud = KyzderpsDerps.AntiSpud or {}
-local Spud = KyzderpsDerps.AntiSpud
+local KD = KyzderpsDerps
+KD.AntiSpud = KD.AntiSpud or {}
+local Spud = KD.AntiSpud
 
 ---------------------------------------------------------------------
 local spaulderActive = false
@@ -10,7 +10,7 @@ local spaulderActive = false
 local function UpdateSpaulderDisplay()
     Spud.Display(nil, Spud.SPAULDER)
 
-    if (not KyzderpsDerps.savedOptions.antispud.equipped.spaulder) then
+    if (not KD.savedOptions.antispud.equipped.spaulder) then
         return
     end
 
@@ -62,19 +62,20 @@ end
 
 ---------------------------------------------------------------------
 function Spud.InitializeSpaulder()
-    KyzderpsDerps:dbg("    Initializing AntiSpud Spaulder...")
+    KD:dbg("    Initializing AntiSpud Spaulder...")
 
-    EVENT_MANAGER:RegisterForEvent(KyzderpsDerps.name .. "SpaulderEquipped", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnSlotUpdated)
+    EVENT_MANAGER:RegisterForEvent(KD.name .. "SpaulderEquipped", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnSlotUpdated)
+    EVENT_MANAGER:AddFilterForEvent(KD.name .. "SpaulderEquipped", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
 
-    EVENT_MANAGER:RegisterForEvent(KyzderpsDerps.name .. "SpaulderActivation", EVENT_COMBAT_EVENT, OnSpaulderChanged)
-    EVENT_MANAGER:AddFilterForEvent(KyzderpsDerps.name .. "SpaulderActivation", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 163359)
-    EVENT_MANAGER:AddFilterForEvent(KyzderpsDerps.name .. "SpaulderActivation", EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    EVENT_MANAGER:RegisterForEvent(KD.name .. "SpaulderActivation", EVENT_COMBAT_EVENT, OnSpaulderChanged)
+    EVENT_MANAGER:AddFilterForEvent(KD.name .. "SpaulderActivation", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 163359)
+    EVENT_MANAGER:AddFilterForEvent(KD.name .. "SpaulderActivation", EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
 
-    EVENT_MANAGER:RegisterForEvent(KyzderpsDerps.name .. "SpaulderRezone", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
+    EVENT_MANAGER:RegisterForEvent(KD.name .. "SpaulderRezone", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
     OnPlayerActivated()
 
     -- Disable spaulder upon LFG joined, because sometimes we can queue from the same dungeon into a new instance
-    EVENT_MANAGER:RegisterForEvent(KyzderpsDerps.name .. "SpaulderLFGJoined", EVENT_GROUPING_TOOLS_LFG_JOINED, function()
+    EVENT_MANAGER:RegisterForEvent(KD.name .. "SpaulderLFGJoined", EVENT_GROUPING_TOOLS_LFG_JOINED, function()
         spaulderActive = false
         UpdateSpaulderDisplay()
     end)

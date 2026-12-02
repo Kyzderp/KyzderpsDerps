@@ -1,7 +1,7 @@
-KyzderpsDerps = KyzderpsDerps or {}
-KyzderpsDerps.Loot = KyzderpsDerps.Loot or {}
-local Loot = KyzderpsDerps.Loot
-Loot.name = KyzderpsDerps.name .. "Loot"
+local KD = KyzderpsDerps
+KD.Loot = {}
+local Loot = KD.Loot
+Loot.name = KD.name .. "Loot"
 
 ---------------------------------------------------------------------
 -- Port to a group member in a dungeon or trial, then PTE
@@ -12,7 +12,7 @@ local usedSurvey = false
 local hasMoreSurveys = true
 
 local function ExitInstanceAfterActivated()
-    EVENT_MANAGER:RegisterForEvent(KyzderpsDerps.name .. "RefreshSurvey", EVENT_PLAYER_ACTIVATED, function()
+    EVENT_MANAGER:RegisterForEvent(KD.name .. "RefreshSurvey", EVENT_PLAYER_ACTIVATED, function()
         zo_callLater(ExitInstanceImmediately, 500) -- Small delay so it doesn't seem like a freeze? Have experienced a bit of weirdness
     end, true) -- do once
 end
@@ -25,8 +25,8 @@ local function RefreshSurvey()
         local name = GetUnitDisplayName(unitTag)
         if (IsUnitOnline(unitTag) and name ~= playerName) then
             local zoneId = GetZoneId(GetUnitZoneIndex(unitTag))
-            if (KyzderpsDerps.TRIAL_ZONEIDS[tostring(zoneId)] or KyzderpsDerps.DUNGEON_ZONEIDS[tostring(zoneId)]) then
-                KyzderpsDerps:msg(zo_strformat("Porting to <<1>> in <<2>> (<<3>>) and then exiting instance immediately...",
+            if (KD.TRIAL_ZONEIDS[tostring(zoneId)] or KD.DUNGEON_ZONEIDS[tostring(zoneId)]) then
+                KD:msg(zo_strformat("Porting to <<1>> in <<2>> (<<3>>) and then exiting instance immediately...",
                     name, GetZoneNameById(zoneId), zoneId))
                 JumpToGroupMember(name)
 
@@ -43,17 +43,17 @@ local function RefreshSurvey()
             if (GetAPIVersion() >= 101052) then -- U52 exit instance works for both owned and unowned
                 RequestJumpToHouse(i)
                 ExitInstanceAfterActivated()
-                KyzderpsDerps:msg("Porting to house " .. GetCollectibleLink(collectibleId, LINK_STYLE_BRACKETS) .. " and then exiting instance immediately...")
+                KD:msg("Porting to house " .. GetCollectibleLink(collectibleId, LINK_STYLE_BRACKETS) .. " and then exiting instance immediately...")
                 return
             elseif (not IsCollectibleUnlocked(collectibleId)) then -- prior to U52 manual exit needs unowned house
                 RequestJumpToHouse(i)
-                KyzderpsDerps:msg("Couldn't find a group member in a dungeon or trial; porting to unowned house " .. GetCollectibleLink(collectibleId, LINK_STYLE_BRACKETS))
+                KD:msg("Couldn't find a group member in a dungeon or trial; porting to unowned house " .. GetCollectibleLink(collectibleId, LINK_STYLE_BRACKETS))
                 return
             end
         end
     end
 
-    KyzderpsDerps:msg("You own all the houses?? Or something's broken, yell at Kyzer.")
+    KD:msg("You own all the houses?? Or something's broken, yell at Kyzer.")
 end
 Loot.RefreshSurvey = RefreshSurvey
 
@@ -65,7 +65,7 @@ Loot.RefreshSurvey = RefreshSurvey
 local function SurveyTimeout()
     EVENT_MANAGER:UnregisterForUpdate(Loot.name .. "SurveyTimeout")
 
-    KyzderpsDerps:dbg("Cancelling usedSurvey because too much time passed")
+    KD:dbg("Cancelling usedSurvey because too much time passed")
     looted = 0
     usedSurvey = false
 end
@@ -73,7 +73,7 @@ end
 local function LootTimeout()
     EVENT_MANAGER:UnregisterForUpdate(Loot.name .. "LootTimeout")
     looted = looted + 1
-    KyzderpsDerps:dbg("Incrementing looted: " .. tostring(looted))
+    KD:dbg("Incrementing looted: " .. tostring(looted))
 
     if (looted == 6) then
         looted = 0
@@ -87,9 +87,9 @@ local function OnInventorySlotUpdate(_, bagId, slotIndex, isNewItem, _, inventor
     if (stackCountChange < 0 and bagId == BAG_BACKPACK) then
         local _, specializedItemType = GetItemType(bagId, slotIndex)
         if (specializedItemType == SPECIALIZED_ITEMTYPE_TROPHY_SURVEY_REPORT) then
-            KyzderpsDerps:dbg("Consumed a survey")
+            KD:dbg("Consumed a survey")
             usedSurvey = true
-            KyzderpsDerps:dbg("Remaining " .. tostring(GetSlotStackSize(bagId, slotIndex)))
+            KD:dbg("Remaining " .. tostring(GetSlotStackSize(bagId, slotIndex)))
             EVENT_MANAGER:RegisterForUpdate(Loot.name .. "SurveyTimeout", 2000, SurveyTimeout) -- The initial one should be fast
         end
     -- Yoinked from esoui/ingame/zo_loot/loothistory_manager.lua
@@ -109,8 +109,9 @@ end
 -- Init
 ---------------------------------------------------------------------
 function Loot.InitializeSurvey()
-    if (KyzderpsDerps.savedOptions.misc.autoRefreshSurvey) then
+    if (KD.savedOptions.misc.autoRefreshSurvey) then
         EVENT_MANAGER:RegisterForEvent(Loot.name .. "InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnInventorySlotUpdate)
+        EVENT_MANAGER:AddFilterForEvent(Loot.name .. "InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
     end
 end
 
@@ -128,9 +129,9 @@ function Loot.GetSettings()
         name = "Automatically |c99FF99/refreshsurvey|r",
         tooltip = "When you loot materials for the 6th time after consuming a survey report, automatically run |c99FF99/refreshsurvey|r. This command can also be used manually. If you are in a group with someone who is in a dungeon or trial, you will port to the player and then immediately leave the instance, which will refresh the survey nodes. If there is no port available, you will preview a house you do not own, and then you need to manually leave the home.\n\nDisclaimer: it may try to leave early if you happen to loot materials other than the 6 survey nodes. In that case, you will have to cancel the port and run it manually later. It will also stop counting nodes if you take more than 2 seconds after consuming the survey, or more than 10 seconds between nodes. So put on Master Gatherer!",
         default = false,
-        getFunc = function() return KyzderpsDerps.savedOptions.misc.autoRefreshSurvey end,
+        getFunc = function() return KD.savedOptions.misc.autoRefreshSurvey end,
         setFunc = function(value)
-            KyzderpsDerps.savedOptions.misc.autoRefreshSurvey = value
+            KD.savedOptions.misc.autoRefreshSurvey = value
             UninitializeSurvey()
             Loot.InitializeSurvey()
         end,

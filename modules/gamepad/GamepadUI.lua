@@ -18,7 +18,6 @@ local function CreateButton()
         SetSetting(SETTING_TYPE_GAMEPAD, GAMEPAD_SETTING_INPUT_PREFERRED_MODE, INPUT_PREFERRED_MODE_AUTOMATIC)
     end)
     button:SetAnchor(RIGHT, ZO_ChatWindowOptions, LEFT, -40, 0)
-    buttonCreated = true
 end
 
 local function OnGamepadChanged(_, gamepadPreferred)

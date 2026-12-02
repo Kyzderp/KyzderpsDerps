@@ -1,6 +1,6 @@
-KyzderpsDerps = KyzderpsDerps or {}
-KyzderpsDerps.DeathAlert = KyzderpsDerps.DeathAlert or {}
-local DeathAlert = KyzderpsDerps.DeathAlert
+local KD = KyzderpsDerps
+KD.DeathAlert = {}
+local DeathAlert = KD.DeathAlert
 
 
 ---------------------------------------------------------------------
@@ -15,7 +15,7 @@ local freeControls = {}
 
 -- Create a new control for death alerts, for when multiple are displayed at the same time. Returns the index
 local function CreateNewControl()
-    local fontSize = KyzderpsDerps.savedOptions.deathAlert.size
+    local fontSize = KD.savedOptions.deathAlert.size
     local index = #freeControls + 1
     local deathControl = CreateControlFromVirtual(
         "$(parent)Death" .. tostring(index),  -- name
@@ -54,7 +54,7 @@ end
 
 -- Get the string containing texture for the group role
 local function GetRoleString(LFGRole)
-    local fontSize = tostring(KyzderpsDerps.savedOptions.deathAlert.size)
+    local fontSize = tostring(KD.savedOptions.deathAlert.size)
     local prefix = "|t" .. fontSize .. ":" .. fontSize .. ":"
     if (LFGRole == LFG_ROLE_DPS) then
         return prefix .. "esoui/art/lfg/lfg_dps_down.dds|t"
@@ -74,7 +74,7 @@ end
 --  EVENT_UNIT_DEATH_STATE_CHANGED (number eventCode, string unitTag, boolean isDead)
 local function OnDeathStateChanged(_, unitTag, isDead)
     -- Companions show up as unitTag = "group5companion" for group members' and "companion" for self
-    if (isDead and KyzderpsDerps.savedOptions.deathAlert.enable and string.match(unitTag, "^group%d+$")) then
+    if (isDead and KD.savedOptions.deathAlert.enable and string.match(unitTag, "^group%d+$")) then
         local displayName = GetUnitDisplayName(unitTag)
         local deathText = GetRoleString(GetGroupMemberSelectedRole(unitTag)) .. displayName .. " is dead!"
 
@@ -116,7 +116,7 @@ local function UpdateDeathAlertFontSize()
     DeathAlertContainer:GetNamedChild("Death2"):GetNamedChild("Label"):SetText(GetRoleString(LFG_ROLE_DPS) .. "@ExamplePlayer is dead!")
 
     -- Change all the current ones
-    local fontSize = KyzderpsDerps.savedOptions.deathAlert.size
+    local fontSize = KD.savedOptions.deathAlert.size
     for i, name in pairs(freeControls) do
         local deathControl = DeathAlertContainer:GetNamedChild("Death" .. tostring(i))
         deathControl:SetHidden(false)
@@ -137,7 +137,7 @@ end
 -- Hides all the alerts, called via LAM when the panel is closed
 ---------------------------------------------------------------------
 function DeathAlert.HideAllDeathAlert(currentpanel)
-    if (currentpanel ~= KyzderpsDerps.addonPanel) then return end
+    if (currentpanel ~= KD.addonPanel) then return end
     -- Hide all death controls
     for i, name in pairs(freeControls) do
         local deathControl = DeathAlertContainer:GetNamedChild("Death" .. tostring(i))
@@ -150,17 +150,18 @@ end
 -- Initialize
 ---------------------------------------------------------------------
 function DeathAlert.Initialize()
-    KyzderpsDerps:dbg("    Initializing DeathAlert module...")
+    KD:dbg("    Initializing DeathAlert module...")
 
-    EVENT_MANAGER:RegisterForEvent(KyzderpsDerps.name .. "DeathAlertDeath", EVENT_UNIT_DEATH_STATE_CHANGED, OnDeathStateChanged)
+    EVENT_MANAGER:RegisterForEvent(KD.name .. "DeathAlertDeath", EVENT_UNIT_DEATH_STATE_CHANGED, OnDeathStateChanged)
+    EVENT_MANAGER:AddFilterForEvent(KD.name .. "DeathAlertDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 
     -- Initialize position
     DeathAlertContainer:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT,
-        KyzderpsDerps.savedValues.deathAlert.x, KyzderpsDerps.savedValues.deathAlert.y)
-    DeathAlertContainer:SetHidden(not KyzderpsDerps.savedOptions.deathAlert.enable)
-    DeathAlertContainer:SetMouseEnabled(KyzderpsDerps.savedOptions.deathAlert.unlock)
-    DeathAlertContainerBackdrop:SetHidden(not KyzderpsDerps.savedOptions.deathAlert.unlock)
-    DeathAlertContainerSkull:SetHidden(not KyzderpsDerps.savedOptions.deathAlert.unlock)
+        KD.savedValues.deathAlert.x, KD.savedValues.deathAlert.y)
+    DeathAlertContainer:SetHidden(not KD.savedOptions.deathAlert.enable)
+    DeathAlertContainer:SetMouseEnabled(KD.savedOptions.deathAlert.unlock)
+    DeathAlertContainerBackdrop:SetHidden(not KD.savedOptions.deathAlert.unlock)
+    DeathAlertContainerSkull:SetHidden(not KD.savedOptions.deathAlert.unlock)
 end
 
 
@@ -174,8 +175,8 @@ function DeathAlert.GetSettings()
             name = "Enable",
             tooltip = "Show a notification when a group member dies",
             default = true,
-            getFunc = function() return KyzderpsDerps.savedOptions.deathAlert.enable end,
-            setFunc = function(value) KyzderpsDerps.savedOptions.deathAlert.enable = value end,
+            getFunc = function() return KD.savedOptions.deathAlert.enable end,
+            setFunc = function(value) KD.savedOptions.deathAlert.enable = value end,
             width = "full",
         },
         {
@@ -183,15 +184,15 @@ function DeathAlert.GetSettings()
             name = "Unlock",
             tooltip = "Show the frame for repositioning",
             default = false,
-            getFunc = function() return KyzderpsDerps.savedOptions.deathAlert.unlock end,
+            getFunc = function() return KD.savedOptions.deathAlert.unlock end,
             setFunc = function(value)
-                KyzderpsDerps.savedOptions.deathAlert.unlock = value
+                KD.savedOptions.deathAlert.unlock = value
                 DeathAlertContainer:SetMouseEnabled(value)
                 DeathAlertContainerBackdrop:SetHidden(not value)
                 DeathAlertContainerSkull:SetHidden(not value)
             end,
             width = "full",
-            disabled = function() return not KyzderpsDerps.savedOptions.deathAlert.enable end,
+            disabled = function() return not KD.savedOptions.deathAlert.enable end,
         },
         {
             type = "slider",
@@ -202,16 +203,16 @@ function DeathAlert.GetSettings()
             step = 2,
             default = 30,
             width = "full",
-            getFunc = function() return KyzderpsDerps.savedOptions.deathAlert.size end,
+            getFunc = function() return KD.savedOptions.deathAlert.size end,
             setFunc = function(value)
-                KyzderpsDerps.savedOptions.deathAlert.size = value
+                KD.savedOptions.deathAlert.size = value
                 UpdateDeathAlertFontSize()
             end,
-            disabled = function() return not KyzderpsDerps.savedOptions.deathAlert.enable end,
+            disabled = function() return not KD.savedOptions.deathAlert.enable end,
         },
     }
 
-    for _, setting in ipairs(KyzderpsDerps.ChatDeath.GetSettings()) do
+    for _, setting in ipairs(KD.ChatDeath.GetSettings()) do
         table.insert(settings, setting)
     end
     return settings

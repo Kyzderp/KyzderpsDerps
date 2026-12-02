@@ -7,8 +7,8 @@
                 <Label name="$(parent)Label" font="$(BOLD_FONT)|30|soft-shadow-thick" color="FF0000" text="REEE" horizontalAlignment="CENTER" verticalAlignment="BOTTOM">
                     <AnchorFill/>
                 </Label>
-                <Button name="$(parent)Snooze" alpha="1" topmost="true" color="C6C29F">
-                    <Textures normal="/esoui/art/miscellaneous/timer_64.dds" color="C6C29F"/>
+                <Button name="$(parent)Snooze" alpha="1">
+                    <Textures normal="/esoui/art/miscellaneous/timer_64.dds"/>
                     <Anchor point="TOP" relativeTo="$(parent)" relativePoint="BOTTOM"/>
                     <Dimensions x="32" y="32"/>
                     <OnClicked>KyzderpsDerps.AntiSpud.SnoozeCurrent()</OnClicked>
@@ -19,13 +19,13 @@
                         ZO_Tooltips_HideTextTooltip()
                     </OnMouseExit>
                 </Button>
-                <Button name="$(parent)Options" alpha="1" topmost="true">
+                <Button name="$(parent)Options" alpha="1">
                     <Textures normal="/esoui/art/chatwindow/chat_options_up.dds" mouseOver="/esoui/art/chatwindow/chat_options_over.dds"/>
                     <Anchor point="RIGHT" relativeTo="$(parent)Snooze" relativePoint="LEFT"/>
                     <Dimensions x="40" y="40" />
                     <OnClicked>KyzderpsDerps.OpenSettingsMenu()</OnClicked>
                 </Button>
-                <Button name="$(parent)Close" alpha="1" topmost="true">
+                <Button name="$(parent)Close" alpha="1">
                     <Textures normal="/esoui/art/hud/radialicon_cancel_up.dds" mouseOver="/esoui/art/hud/radialicon_cancel_over.dds" />
                     <Anchor point="LEFT" relativeTo="$(parent)Snooze" relativePoint="RIGHT" offsetX="-10" />
                     <Dimensions x="54" y="54"/>

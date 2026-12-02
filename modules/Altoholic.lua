@@ -1,4 +1,4 @@
-KD = KyzderpsDerps
+local KD = KyzderpsDerps
 KD.Altoholic = KD.Altoholic or {}
 local Altoholic = KD.Altoholic
 
