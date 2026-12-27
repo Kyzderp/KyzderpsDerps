@@ -113,10 +113,14 @@ end
 -- dialogues before actually being accepted
 ---------------------------------------------------------------------
 local MAX_RETRIES = 20
+local CUTPURSES_CRAFT_QUEST_ID = 5668 -- "The Cutpurse's Craft" (one-time Tip Board intro quest)
 local numRetries = 0
 
 local function OnQuestOffered()
     local title = GetTitleAndBody()
+    if (title == "-Tip Board-" and GetCompletedQuestInfo(CUTPURSES_CRAFT_QUEST_ID) == "") then
+        return
+    end
 
     local dialogue, response = GetOfferedQuestInfo()
 
